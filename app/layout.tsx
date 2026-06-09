@@ -104,7 +104,33 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <head />
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                const removeScrnli = () => {
+                  const el = document.getElementById('scrnli_recorder_root');
+                  if (el) el.remove();
+                };
+                removeScrnli();
+                const observer = new MutationObserver((mutations) => {
+                  for (const mutation of mutations) {
+                    for (const node of mutation.addedNodes) {
+                      if (node.id === 'scrnli_recorder_root' || (node.nodeType === 1 && node.querySelector && node.querySelector('#scrnli_recorder_root'))) {
+                        removeScrnli();
+                      }
+                    }
+                  }
+                });
+                observer.observe(document.documentElement, { childList: true, subtree: true });
+                window.addEventListener('DOMContentLoaded', removeScrnli);
+                window.addEventListener('load', removeScrnli);
+              })();
+            `,
+          }}
+        />
+      </head>
       <body
         className={cn(
           "min-h-screen bg-background font-sans antialiased",

@@ -16,24 +16,25 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { featuredContributions } from "@/config/contributions";
 import { experiences } from "@/config/experience";
 import { pagesConfig } from "@/config/pages";
-import { featuredProjects } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import { featuredSkills } from "@/config/skills";
 import { getFeaturedBlogs } from "@/lib/blogs";
+import { getFeaturedProjects } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import profileImg from "@/public/profile-img.jpg";
 
 export const metadata: Metadata = {
   title: `${pagesConfig.home.metadata.title}`,
   description:
-    "Naman Barkiya - Applied AI Engineer working at the intersection of AI, data, and scalable software systems. Explore my projects, experience, and contributions.",
+    "mariam azhari - Arabic teacher and Quran teacher, specializing in Tajweed instruction. Explore my projects, experience, and contributions.",
   alternates: {
     canonical: siteConfig.url,
   },
 };
 
-export default function IndexPage() {
-  const featuredBlogs = getFeaturedBlogs();
+export default async function IndexPage() {
+  const featuredBlogs = await getFeaturedBlogs();
+  const featuredProjects = await getFeaturedProjects();
   // Structured data for personal portfolio
   const personSchema = {
     "@context": "https://schema.org",
@@ -41,7 +42,7 @@ export default function IndexPage() {
     name: siteConfig.authorName,
     url: siteConfig.url,
     image: siteConfig.ogImage,
-    jobTitle: "Applied AI Engineer",
+    jobTitle: "Arabic teacher and Quran teacher",
     sameAs: [siteConfig.links.github, siteConfig.links.twitter],
   };
 
@@ -84,8 +85,8 @@ export default function IndexPage() {
             height={100}
             width={100}
             sizes="100vw"
-            className="bg-primary rounded-full mb-0 h-auto md:mb-2 w-[60%] max-w-[16rem] border-8 border-primary"
-            alt="Naman Barkiya - Applied AI Engineer Portfolio"
+            className="bg-white rounded-full mb-0 h-auto md:mb-2 w-[60%] max-w-[16rem] border-8 border-white p-2 object-contain object-bottom"
+            alt="mariam azhari - Arabic teacher and Quran teacher Portfolio"
             priority
           />
           <AnimatedText
@@ -93,19 +94,18 @@ export default function IndexPage() {
             delay={0.2}
             className="font-heading text-3xl sm:text-5xl md:text-6xl lg:text-7xl"
           >
-            Naman Barkiya
+            mariam azhari
           </AnimatedText>
           <AnimatedText
             as="h3"
             delay={0.4}
             className="font-heading text-base sm:text-xl md:text-xl lg:text-2xl"
           >
-            Applied AI Engineer
+            Arabic teacher and Quran teacher
           </AnimatedText>
           <div className="mt-4 max-w-[42rem] text-center">
             <p className="leading-normal text-muted-foreground text-sm sm:text-base">
-              Software engineer working at the intersection of AI, data, and
-              scalable software systems.
+              Arabic teacher and Quran teacher, specializing in Tajweed instruction.
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export default function IndexPage() {
                     size: "lg",
                   })
                 )}
-                aria-label="Contact Naman Barkiya"
+                aria-label="Contact mariam azhari"
               >
                 <Icons.contact className="w-4 h-4 mr-2" /> Contact
               </Link>

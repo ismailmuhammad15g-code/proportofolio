@@ -7,10 +7,10 @@ import ProjectDescription from "@/components/projects/project-description";
 import { buttonVariants } from "@/components/ui/button";
 import ChipContainer from "@/components/ui/chip-container";
 import CustomTooltip from "@/components/ui/custom-tooltip";
-import { Projects } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import { cn, formatDateFromObj } from "@/lib/utils";
 import profileImg from "@/public/profile-img.jpg";
+import { supabaseAdmin, fetchFileFromGitHub } from "@/lib/db";
 
 interface ProjectPageProps {
   params: Promise<{
@@ -18,14 +18,33 @@ interface ProjectPageProps {
   }>;
 }
 
-const githubUsername = "namanbarkiya";
+const githubUsername = "mariamazhari";
 
 export default async function Project({ params }: ProjectPageProps) {
   const { projectId } = await params;
-  let project = Projects.find((val) => val.id === projectId);
-  if (!project) {
+
+  const { data: project, error } = await supabaseAdmin
+    .from("projects")
+    .select("*")
+    .eq("id", projectId)
+    .single();
+
+  if (error || !project) {
     redirect("/projects");
   }
+
+  let paragraphs: string[] = [];
+  let bullets: string[] = [];
+  try {
+    const detailsStr = await fetchFileFromGitHub(project.github_file_path);
+    const details = JSON.parse(detailsStr);
+    paragraphs = details.paragraphs || [];
+    bullets = details.bullets || [];
+  } catch (err) {
+    console.error("Failed to fetch project details from GitHub:", err);
+  }
+
+  const startDateParsed = new Date(project.start_date);
 
   return (
     <article className="container relative max-w-3xl py-6 lg:py-10">
@@ -41,31 +60,31 @@ export default async function Project({ params }: ProjectPageProps) {
       </Link>
       <div>
         <time
-          dateTime={Date.now().toString()}
+          dateTime={startDateParsed.getTime().toString()}
           className="block text-sm text-muted-foreground"
         >
-          {formatDateFromObj(project.startDate)}
+          {formatDateFromObj(startDateParsed)}
         </time>
         <h1 className="flex items-center justify-between mt-2 font-heading text-4xl leading-tight lg:text-5xl">
-          {project.companyName}
+          {project.company_name}
           <div className="flex items-center">
-            {project.githubLink && (
+            {project.github_link && (
               <CustomTooltip text="Link to the source code.">
-                <Link href={project.githubLink} target="_blank">
+                <Link href={project.github_link} target="_blank">
                   <Icons.gitHub className="w-6 ml-4 text-muted-foreground hover:text-foreground" />
                 </Link>
               </CustomTooltip>
             )}
-            {project.websiteLink && (
+            {project.website_link && (
               <CustomTooltip text="Please note that some project links may be temporarily unavailable.">
-                <Link href={project.websiteLink} target="_blank">
+                <Link href={project.website_link} target="_blank">
                   <Icons.externalLink className="w-6 ml-4 text-muted-foreground hover:text-foreground " />
                 </Link>
               </CustomTooltip>
             )}
           </div>
         </h1>
-        <ChipContainer textArr={project.category} />
+        <ChipContainer textArr={project.category || []} />
         <div className="mt-4 flex space-x-4">
           <Link
             href={siteConfig.links.github}
@@ -73,14 +92,14 @@ export default async function Project({ params }: ProjectPageProps) {
           >
             <Image
               src={profileImg}
-              alt={"naman"}
+              alt={"mariam azhari"}
               width={42}
               height={42}
-              className="rounded-full bg-background"
+              className="rounded-full bg-white border border-white p-0.5 object-contain object-bottom"
             />
 
             <div className="flex-1 text-left leading-tight">
-              <p className="font-medium">{"Naman Barkiya"}</p>
+              <p className="font-medium">{"mariam azhari"}</p>
               <p className="text-[12px] text-muted-foreground">
                 @{siteConfig.username}
               </p>
@@ -90,8 +109,8 @@ export default async function Project({ params }: ProjectPageProps) {
       </div>
 
       <Image
-        src={project.companyLogoImg}
-        alt={project.companyName}
+        src={project.company_logo_img}
+        alt={project.company_name}
         width={720}
         height={405}
         className="my-8 rounded-md border bg-muted transition-colors"
@@ -102,32 +121,28 @@ export default async function Project({ params }: ProjectPageProps) {
         <h2 className="inline-block font-heading text-3xl leading-tight lg:text-3xl mb-2">
           Tech Stack
         </h2>
-        <ChipContainer textArr={project.techStack} />
+        <ChipContainer textArr={project.tech_stack || []} />
       </div>
 
       <div className="mb-7 ">
         <h2 className="inline-block font-heading text-3xl leading-tight lg:text-3xl mb-2">
           Description
         </h2>
-        {/* {<project.descriptionComponent />} */}
-        <ProjectDescription
-          paragraphs={project.descriptionDetails.paragraphs}
-          bullets={project.descriptionDetails.bullets}
-        />
+        <ProjectDescription paragraphs={paragraphs} bullets={bullets} />
       </div>
 
       <div className="mb-7 ">
         <h2 className="inline-block font-heading text-3xl leading-tight lg:text-3xl mb-5">
           Page Info
         </h2>
-        {project.pagesInfoArr.map((page, ind) => (
+        {(project.pages_info || []).map((page: any, ind: number) => (
           <div key={ind}>
             <h3 className="flex items-center font-heading text-xl leading-tight lg:text-xl mt-3">
               <Icons.star className="h-5 w-5 mr-2" /> {page.title}
             </h3>
             <div>
               <p>{page.description}</p>
-              {page.imgArr.map((img, ind) => (
+              {(page.imgArr || []).map((img: string, ind: number) => (
                 <Image
                   src={img}
                   key={ind}

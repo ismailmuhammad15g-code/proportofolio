@@ -10,26 +10,26 @@ interface SocialInterface {
 export const SocialLinks: SocialInterface[] = [
   {
     name: "Github",
-    username: "@namanbarkiya",
+    username: "@mariamazhari",
     icon: Icons.gitHub,
-    link: "https://github.com/namanbarkiya",
+    link: "https://github.com/mariamazhari",
   },
   {
     name: "LinkedIn",
-    username: "Naman Barkiya",
+    username: "mariam azhari",
     icon: Icons.linkedin,
-    link: "https://www.linkedin.com/in/namanbarkiya",
+    link: "https://www.linkedin.com/in/mariamazhari",
   },
   {
     name: "Twitter",
-    username: "@namanbarkiya",
+    username: "@mariamazhari",
     icon: Icons.twitter,
-    link: "https://twitter.com/namanbarkiya",
+    link: "https://twitter.com/mariamazhari",
   },
   {
     name: "Gmail",
-    username: "naman.barkiya02",
+    username: "mariam.azhari",
     icon: Icons.gmail,
-    link: "mailto:naman.barkiya02@gmail.com",
+    link: "mailto:mariam.azhari@gmail.com",
   },
 ];

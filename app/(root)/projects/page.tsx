@@ -4,19 +4,21 @@ import PageContainer from "@/components/common/page-container";
 import ProjectCard from "@/components/projects/project-card";
 import { ResponsiveTabs } from "@/components/ui/responsive-tabs";
 import { pagesConfig } from "@/config/pages";
-import { Projects } from "@/config/projects";
+import { getProjects } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: pagesConfig.projects.metadata.title,
   description: pagesConfig.projects.metadata.description,
 };
 
-const renderContent = (tabVal: string) => {
-  let projectArr = Projects;
+const renderContent = (tabVal: string, projects: any[]) => {
+  let projectArr = projects;
   if (tabVal === "personal") {
     projectArr = projectArr.filter((val) => val.type === "Personal");
   } else if (tabVal === "professional") {
     projectArr = projectArr.filter((val) => val.type === "Professional");
+  } else if (tabVal === "educational") {
+    projectArr = projectArr.filter((val) => val.type === "Educational");
   }
 
   return (
@@ -28,22 +30,29 @@ const renderContent = (tabVal: string) => {
   );
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
+
   const tabItems = [
     {
       value: "all",
       label: "All",
-      content: renderContent("all"),
+      content: renderContent("all", projects),
     },
     {
       value: "personal",
       label: "Personal",
-      content: renderContent("personal"),
+      content: renderContent("personal", projects),
     },
     {
       value: "professional",
       label: "Professional",
-      content: renderContent("professional"),
+      content: renderContent("professional", projects),
+    },
+    {
+      value: "educational",
+      label: "Educational",
+      content: renderContent("educational", projects),
     },
   ];
 
